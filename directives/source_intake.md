@@ -64,8 +64,8 @@ Every item becomes exactly one row:
 
 ## Intended integration (not live in this demo)
 
-In a live build this stage would pull the bank CSV from an open-banking feed (TrueLayer or Plaid)
-instead of a manual export, read payment payouts from the processor's payout API (Stripe), and watch
-an inbox or a Google Drive folder for the receipts, invoices, and bills the owner forwards. The
+In a live build this stage would pull the bank CSV from an open-banking feed (or equivalent)
+instead of a manual export, read card and rent-collection payouts from **Stripe**'s payout API, and
+watch an inbox or a Google Drive folder for the receipts, invoices, and bills the owner forwards. The
 manifest schema stays the same either way. Only the source of the files changes, from a manual drop
 to a connected feed. None of these connections is wired in this repo.

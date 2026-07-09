@@ -4,6 +4,8 @@
 
 This repo answers a different question than the demo video does. The video shows the system turning a small business's monthly financial mess into a reconciled close pack. This repo shows how I'd actually architect it: which real, proven patterns I'd start from, how I'd assemble them into something coherent, and how I'd organize the result the way a production system actually gets organized, not as a pile of prompts.
 
+This is the **System Pack** route: the close installed into Claude Code. The same skills and boundaries run as an **AI Employee** on the **Hermes** runtime for a buyer who wants the role handled without operating the AI layer; only the control surface changes.
+
 ## System map
 
 Five pipeline stages, matched to the real Accounting AI system's diagram, plus four controls that run underneath the whole flow, plus one read-side skill the diagram doesn't box:
@@ -63,7 +65,7 @@ I mapped the real Accounting AI system's diagram (five stages, four underlying c
 - **`ledger-reconciliation`**: **Anthropic's own `financial-services`** repo, its **GL Reconciler** agent (verified by fetch): the find-breaks, trace-root-cause, route-for-sign-off loop. The categorise-with-confidence half is a common rules-then-model pattern I marked LIKELY rather than pinning to one canonical file, since I couldn't fetch a single definitive source for it.
 - **`exception-staging`**: **FlorianBruniaux's `claude-code-ultimate-guide`**, the `issue-triage` skill (verified by fetch): a review queue where each item is classified by type, ranked by severity, given a recommended action, and executes nothing until a human validates. I swapped GitHub issues for bookkeeping exceptions. Reinforced by Anthropic's code-review-by-severity pattern.
 - **`month-end-pack`**: **Anthropic's `financial-services`** repo, its **Month-End Closer** agent (verified by fetch): it stages every output for human sign-off and never posts to a ledger, which is the exact prepared-not-filed backbone. Secondary: **tylerwhitlock50's `month_end_claude`** (verified by fetch), whose evidence-and-reports layout reinforced attaching evidence to every figure.
-- **`payment-approval-gate`**: **LangChain's human-in-the-loop middleware** (LangGraph `interrupt()`, verified against the docs): it pauses before a side-effecting tool call, waits for approve/edit/reject, and supports a `when` predicate for a threshold interrupt, which maps directly to the GBP 500 rule. Also the native Claude Code `PreToolUse` hook (`permissionDecision: "ask"`). **HumanLayer** (roughly 11.1k stars) is noted honestly as a real but currently-rebuilding SDK, so it's secondary. This unconditional-gate discipline is the same one my Client Management OS and Outbound Signal OS repos use, re-verified against an external source here.
+- **`payment-approval-gate`**: primary mechanic is the **native Claude Code `PreToolUse` hook** (`permissionDecision: "ask"`), which forces human confirmation before a side-effecting tool runs; the GBP 500 rule is a threshold on top of it. The same human-in-the-loop shape is confirmed by external patterns (or equivalent): **LangChain's HITL middleware** (LangGraph `interrupt()`, with a `when` threshold predicate that maps to the GBP 500 rule) and **HumanLayer** (a purpose-built approval layer, SDK currently mid-rebuild) — cited as pattern confirmation, not as the gate's runtime. This unconditional-gate discipline is the same one my Client Management OS and Outbound Signal OS repos use.
 - **`row-provenance`**: **ArunJRK's `audit-flow`** (roughly 13 stars, verified by fetch): it records every traced step with a source reference and links findings back to the exact step, adapted into "every ledger row keeps a source link and drills back to its source document." Secondary, flagged in-text as an npm package that uses Claude rather than a Claude Code skill: **itsmesherry's `claude-audit`** (roughly 9 stars), which enforces `file:line + snippet` on every finding.
 - **`learning-loop`**: **BayramAnnakov's `claude-reflect`** and **haddock-development's `claude-reflect-system`** (both verified by fetch): corrections queue up, and a human Applies, Edits, or Skips before anything hits a permanent file. That queue-then-promote human gate is what I reused for "an owner correction becomes a candidate rule, not a live one." The same discipline my Client Management OS and Outbound Signal OS learning loops trace to, re-verified here.
 - **`cost-and-model-routing`**: **Anthropic's engineering guidance, "Equipping agents for the real world with Agent Skills"** (verified): deterministic operations belong in code, "instructions are for guidance, scripts are for enforcement," and deterministic scripts are faster, cheaper, and more reliable than token generation. That is this skill's exact thesis. Secondary: **musistudio's `claude-code-router`** (verified as a real rule-based routing gateway with usage tracking; its specific named route categories I flagged LIKELY, not confirmed). The cheap-check-before-spend discipline mirrors my Client Management OS `cost-and-risk-guard` and Outbound Signal OS spend gate.
@@ -87,13 +89,13 @@ Every skill states its intended integrations, the real tools it would connect to
 
 | Category | Tools named |
 |---|---|
-| Finance sources / intake | A bank CSV export or open-banking feed (TrueLayer, Plaid), a Stripe or payments export, an inbox or Drive folder of receipts |
-| Document extraction | An OCR / document-AI service (AWS Textract, Google Document AI) or an LLM vision call |
-| Ledger / reconciliation | A ledger store (a Google Sheet or Postgres), the bank feed, a rent-roll / recurring-expectation table |
+| Finance sources / intake | A bank CSV export or open-banking feed (or equivalent), Stripe payouts, an inbox or Drive folder of receipts |
+| Document extraction | Stirling PDF (self-hosted OCR / text + table extraction) for receipts and bills, with an LLM vision call as fallback |
+| Ledger / reconciliation | A Google Sheet workbench (ledger DB or equivalent behind it), the bank feed, Stripe payouts (gross/fee/net), a rent-roll table, and QuickBooks as the accounting system of record for accountant review |
 | Review queue | A Google Sheet "Review Queue" tab or a small owner UI |
 | Client-facing sends | Gmail for the gated tenant chaser |
 | Approvals | Slack or a review tab in the close Sheet, never a payment rail or banking API |
-| Reporting / pack | A Sheets or Docs export, a PDF renderer |
+| Reporting / pack | A Sheets or Docs export, a PDF renderer, a CSV + QuickBooks export/sync for the accountant's review |
 | Learning / rules | A vendor-rules store the categoriser reads |
 | Cost / routing | A deterministic-vs-model router in front of the LLM call, plus a keyed cache |
 | Query | A retrieval / query layer over the ledger store |

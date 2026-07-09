@@ -59,10 +59,11 @@ I extract what I can, mark the gap plainly, and stop the row.
 
 ## Intended integration (not live in this demo)
 
-The read itself would call a real OCR / document-AI service: AWS Textract, Google Document AI, or an
-LLM vision call for the messier receipts. Structured exports skip OCR and parse directly. None of it
+The read itself would run each receipt and bill through **Stirling PDF** (the self-hosted PDF
+toolkit: OCR, text, and table extraction), with an LLM vision call as the fallback for the messier
+photos Stirling PDF cannot OCR cleanly. Structured exports skip OCR and parse directly. None of it
 is wired in this repo; the field schema and the park rule are the parts that matter and are what this
-directive pins down. The extracted row is written to the ledger store (a Google Sheet or ledger DB),
+directive pins down. The extracted row is written to the ledger store (the Google Sheet workbench),
 and `row-provenance` keeps the evidence_link live.
 
 ## Changelog

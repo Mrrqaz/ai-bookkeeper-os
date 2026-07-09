@@ -35,8 +35,12 @@ reconciled. I am the assembly step, not a reconcile step.
 4. Actions taken: what the pipeline already resolved this month, as line items only.
 5. Approval checklist: an explicit statement that nothing was filed and nothing was paid,
    plus every gated item that still needs a yes or no.
-6. Evidence: every posted figure links back to its source row and document.
-7. Export: a CSV of the reconciled ledger and a rendered PDF of the pack.
+6. Tax prep (accountant handoff): the income and allowable-expense figures the accountant needs for
+   the annual return, and, for a VAT-registered business, the VAT-return figures staged for review.
+   Oakline is not VAT-registered, so no VAT position is presented. Figures for review, never filed.
+7. Evidence: every posted figure links back to its source row and document.
+8. Export: a CSV of the reconciled ledger, a rendered PDF of the pack, and an export/sync to
+   QuickBooks (the accounting system of record) for the accountant's review, never a filed set of books.
 
 ## The prepared-not-filed rule (decision 2026-06-15)
 
@@ -60,6 +64,8 @@ holding it only internally is not enough.
 - A Google Sheets or Docs export for the owner-facing pack surface.
 - A PDF renderer for the shareable close pack.
 - A CSV export of the reconciled ledger for the accountant.
+- QuickBooks (the accounting system of record): the reconciled ledger exports/syncs to QuickBooks for
+  the accountant's review, never as a filed set of books.
 
 None of this is wired in this repo; the integration points are named, not connected.
 

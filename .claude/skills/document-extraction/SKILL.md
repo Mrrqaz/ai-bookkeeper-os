@@ -38,8 +38,10 @@ complete downstream.
 
 ## Intended integrations (not live in this demo)
 
-- **OCR / document-AI:** the read would call AWS Textract, Google Document AI, or an LLM vision call
-  for messy receipts. Structured exports parse directly without OCR.
+- **Receipt / invoice parsing:** the read would run each PDF and scan through **Stirling PDF** (the
+  self-hosted PDF toolkit: OCR, text, and table extraction) to pull fields off the messy receipts
+  and contractor bills, with an LLM vision call as the fallback for a photo Stirling PDF cannot OCR
+  cleanly. Structured exports parse directly without any OCR.
 - **Ledger store:** the extracted row is written to the Google Sheet / ledger DB the rest of the
   pipeline reads.
 - **Provenance:** `row-provenance` keeps the evidence_link resolving back to the actual source doc.
@@ -49,7 +51,8 @@ None of these are wired here. The field schema and the park rule are the real co
 ## Steps
 
 1. Receive one document or export from `source-intake`.
-2. Read it (OCR/vision for images and scans, direct parse for structured exports).
+2. Read it (Stirling PDF OCR, with a vision-call fallback, for images and scans; direct parse for
+   structured exports).
 3. Extract vendor, date, amount, VAT/tax hint, and category hint.
 4. Establish the cost centre / property from the document, or from a matching owner note.
 5. Attach the evidence_link back to the source doc.

@@ -6,6 +6,11 @@ owner notes) into a reconciled, evidence-linked month-end pack, built to complem
 AI system demo on my portfolio. It exists to show how I'd actually architect this, not to describe
 it in prose.
 
+This repo shows the **System Pack** route: the close installed into Claude Code as skills, directives,
+and a thin execution layer. The same close runs as an **AI Employee** on the **Hermes** runtime for a
+buyer who wants the role handled without operating the AI layer; the skills and boundaries are the same,
+only the control surface changes.
+
 ## The boundary that defines it
 
 This system does bookkeeping, not accounting sign-off. It categorises, reconciles, flags, drafts,
@@ -80,8 +85,9 @@ skills claim the same mechanic:
    `learning-loop` proposes a reusable rule and waits for approval before it changes how future
    rows get categorised. It never silently rewrites the categoriser.
 6. **Integrations are stated, not wired.** Every skill names the real tool/API it would connect to
-   (a bank CSV or open-banking feed, an OCR service, a Google Sheet or ledger store, Gmail for
-   sends). None of it is live in this repo.
+   (a bank CSV or open-banking feed and Stripe payouts, Stirling PDF for receipt/invoice parsing, a
+   Google Sheet workbench with QuickBooks as the accounting system of record for accountant review,
+   Gmail for sends). None of it is live in this repo.
 
 ## File map
 
@@ -97,6 +103,10 @@ skills claim the same mechanic:
 All worked examples reference a fictional UK residential lettings firm, **Oakline Lettings Ltd**, its
 **owner/operator** (the single approver), and a fixed set of counterparties and tenants
 (`context/ledger-fixture.md`). This is the same fixture set used in the real Accounting AI demo,
-reused here for continuity between the video and this repo, not invented fresh. One name,
+reused here for continuity between the video and this repo, not invented fresh. The fixture being a
+UK lettings firm rather than the SaaS finance workbench the portfolio also describes is deliberate
+demo-video continuity, not drift: the same close engine serves both, and Stripe appears here as the
+card/rent-collection payout rail (gross-vs-fee-vs-net payout reconciliation is a defined mechanic in
+`ledger-reconciliation`), just not exercised by June's bank-transfer rent. One name,
 **Apex Roofing**, also appears in my Client Management OS repo as a client; here it is a roofing
 contractor Oakline pays. Different fictional universes, different roles, same throwaway name.

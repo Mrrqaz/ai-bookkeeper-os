@@ -30,6 +30,12 @@ skills route and hold them. This implements `directives/ledger_reconciliation.md
 - **The GBP 500 payment threshold is a separate axis from confidence.** A payment can clear the
   confidence line and still be over-threshold, in which case I surface it during reconcile rather
   than letting it pass as a clean post.
+- **Stripe payouts reconcile gross-vs-fee-vs-net.** Where money comes in through Stripe (card or
+  rent-collection), one payout is not one number. I split each Stripe payout into its gross takings,
+  the Stripe fee, and the net deposited, post the gross to income and the fee to overheads, and then
+  match the net figure to the actual bank deposit line. A payout whose net does not tie to a cleared
+  bank deposit is surfaced the same way a duplicate or missing receipt is. (Oakline's June fixture is
+  collected by direct bank transfer, so this path is defined but not exercised this month.)
 - **I surface, I do not route.** I find and name duplicates, missing receipts, and over-threshold
   payments. `exception-staging` queues and routes them.
 - **I post and park, I do not learn.** When the owner later corrects a parked row, `learning-loop`
@@ -37,8 +43,15 @@ skills route and hold them. This implements `directives/ledger_reconciliation.md
 
 ## Intended integrations (not live in this demo)
 
-- A ledger store: a Google Sheet or a Postgres table holding the posted rows and the review queue.
-- The bank feed: a bank CSV export or an open-banking feed for the period.
+- **Workbench:** the Google Sheet holding the posted rows and the review queue (a ledger DB or
+  equivalent behind it).
+- **Bank feed:** a bank CSV export or an open-banking feed for the period.
+- **Stripe:** the payout API, read to reconcile gross-vs-fee-vs-net and match each payout to its bank
+  deposit.
+- **QuickBooks:** the accounting system of record. Once the period is reconciled, the posted ledger
+  exports/syncs to QuickBooks **for the accountant's review**, never as a filed set of books. The
+  Sheet is the working surface; QuickBooks is the review-and-record boundary, consistent with this
+  system preparing the close and never filing it.
 
 I name the tool each step would connect to and stop there. Nothing here is wired.
 
@@ -52,7 +65,9 @@ I name the tool each step would connect to and stop there. Nothing here is wired
    row. Duplicates, extra lines, and missing lines fall out here.
 5. Reconcile the ledger against the rent roll: every expected recurring rent should have a matching
    credit. A gap is a missing receipt.
-6. Normalise transfers, splits, and any non-GBP line so one economic event is not counted twice.
+6. Normalise transfers, splits, Stripe payouts, and any non-GBP line so one economic event is not
+   counted twice. For a Stripe payout, split gross/fee/net, post the gross to income and the fee to
+   overheads, and match the net against its cleared bank deposit.
 7. Surface each money problem with its figure, counterparty, and reason, ready for `exception-staging`
    to route. Hand off. Do not queue and do not hold.
 

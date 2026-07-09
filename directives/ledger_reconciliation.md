@@ -52,6 +52,10 @@ I match three ways:
   feed lines, missing feed lines, and duplicates show up here.
 - Ledger against the rent roll: every recurring rent the roll expects should have a matching
   credit. A gap is a missing receipt, not a zero.
+- Stripe payouts against the bank feed: each payout is split into gross takings, the Stripe fee, and
+  the net deposited; the gross posts to income, the fee to overheads, and the net must tie to a
+  cleared bank deposit. A payout whose net does not match a deposit is surfaced. (Oakline's June
+  fixture is collected by direct bank transfer, so this path is defined but not exercised this month.)
 - Transfers, splits, and any non-GBP line get normalised so one economic event is not counted twice.
 
 ## Step 4: Surface the money problems
@@ -78,7 +82,13 @@ Each surfaced problem carries its figure, its counterparty, and the reason it wa
 
 ## Intended integrations (stated, not wired)
 
-- A ledger store: a Google Sheet or a Postgres table holding the posted rows and the review queue.
+- Workbench: the Google Sheet holding the posted rows and the review queue (a ledger DB or
+  equivalent behind it).
 - The bank feed: a bank CSV export or an open-banking feed for the period.
+- Stripe: the payout API, read to reconcile gross-vs-fee-vs-net and match each payout to its bank
+  deposit.
+- QuickBooks: the accounting system of record. The reconciled ledger exports/syncs to QuickBooks for
+  the accountant's review, never as a filed set of books. The Sheet is the working surface;
+  QuickBooks is the review-and-record boundary, consistent with preparing the close and never filing.
 
 None of this is live in this repo. The skill names the tool it would connect to and stops there.

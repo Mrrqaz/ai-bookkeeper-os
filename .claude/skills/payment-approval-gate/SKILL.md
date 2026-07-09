@@ -82,16 +82,14 @@ leave the building until the owner approves it. Until then it stays a draft.
 
 ## Adapted from
 
-- **Verified:** LangChain's human-in-the-loop middleware (docs.langchain.com, LangGraph
-  `interrupt()`), which pauses an agent before a side-effecting tool call, saves state, and waits for
-  a human to approve / edit / reject. It supports a `when` predicate for conditional interrupts
-  ("pause only if amount over a threshold"), which is exactly the GBP 500 pattern here. Verified this
-  session against the LangChain HITL docs. The native Claude Code equivalent is a `PreToolUse` hook
-  returning `permissionDecision: "ask"` to force human confirmation before a tool runs.
-- **Also real (noted, not the primary source):** HumanLayer (github.com/humanlayer/humanlayer,
-  ~11.1k stars), a purpose-built human-in-the-loop approval layer for AI agents. I checked it this
-  session; its current SDK code is marked deprecated pending a platform rebuild, so I cite the
-  LangChain pattern as the live reference.
+- **Primary (native to the stack):** the Claude Code `PreToolUse` hook returning
+  `permissionDecision: "ask"`, which forces human confirmation before a side-effecting tool runs.
+  That native hook is the mechanic this gate maps to; the GBP 500 rule is a threshold on top of it.
+- **External pattern confirmation (or equivalent):** the same human-in-the-loop shape is well-trodden
+  outside Claude Code, e.g. LangChain's HITL middleware (LangGraph `interrupt()`), which pauses before
+  a side-effecting call and supports a `when` predicate for a threshold interrupt, and HumanLayer
+  (github.com/humanlayer/humanlayer), a purpose-built approval layer whose SDK is currently mid-rebuild.
+  I checked both this session and cite them as pattern confirmation, not as the gate's runtime.
 - **Cross-repo reuse (honest):** this unconditional-gate discipline is the same one I run in my
   Client Management OS repo (`client-facing-approval-gate`) and my Outbound Signal OS gates. I reuse
   it because it is the right pattern for any system that drafts real-world actions, but I re-found and

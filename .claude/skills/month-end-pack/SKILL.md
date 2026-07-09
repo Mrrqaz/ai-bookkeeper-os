@@ -38,6 +38,9 @@ the pack from quietly recomputing numbers that were already settled upstream.
 - Google Sheets or Docs for the owner-facing pack surface.
 - A PDF renderer for the shareable close pack.
 - A CSV export of the reconciled ledger for the accountant.
+- **QuickBooks** as the accounting system of record: the reconciled ledger exports/syncs to
+  QuickBooks **for the accountant's review**, never as a filed set of books. It is the same
+  prepares-not-files boundary the pack states everywhere else.
 
 These are named connection points. None is wired in this repo.
 
@@ -52,8 +55,12 @@ These are named connection points. None is wired in this repo.
 6. List actions taken this month as line items.
 7. Build the approval checklist: state that nothing was filed or paid, and list every
    gated item.
-8. Attach the evidence links, then produce the CSV and PDF export.
-9. Present the pack to the owner as a prepared close.
+8. Assemble the tax-prep block for the accountant: the income and allowable-expense figures the
+   accountant needs for the annual return, and, for a VAT-registered business, the VAT-return figures
+   staged for their review. Never a filed or computed-as-final tax or VAT position. Oakline is not
+   VAT-registered, so this block states income and expenses for the return and no VAT position.
+9. Attach the evidence links, then produce the CSV and PDF export.
+10. Present the pack to the owner as a prepared close.
 
 ## Worked Example (fictional)
 
@@ -102,6 +109,13 @@ single unit sit in pooled direct costs and overheads and reconcile to the 2,519.
 - [ ] Tenant chaser to Adams is drafted and held, awaiting owner approval.
 - [ ] Apex Roofing GBP 1,250.00 payment awaiting owner approval.
 - [ ] No VAT position is stated; Oakline is not VAT-registered.
+
+**Tax prep (accountant handoff)**
+
+- Income GBP 5,695.00 and allowable property expenses GBP 2,519.83 are assembled for the accountant's
+  annual return, net GBP 3,175.17. No VAT return is prepared: Oakline is not VAT-registered. For a
+  VAT-registered client the same block would stage the VAT-return figures for accountant review, never
+  filed. This is figures for review, not a computed-as-final tax position.
 
 Every figure above links back to its source row through `row-provenance`. This pack is a
 prepared close for the owner and accountant to act on, not a filed one.
